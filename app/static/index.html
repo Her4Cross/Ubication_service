@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LPN Generator</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f7;
+            display: flex;
+            justify-content: center;
+            padding-top: 60px;
+        }
+
+        .box {
+            background: white;
+            width: 380px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0px 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 12px;
+            display: block;
+            margin-top: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 10px;
+            border: none;
+            background: #111;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        .result {
+            margin-top: 15px;
+            background: #f1f1f1;
+            padding: 10px;
+            height: 200px;
+            overflow: auto;
+            font-family: monospace;
+            font-size: 11px;
+            white-space: pre-wrap;
+            border-radius: 6px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .row input {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Generar Etiquetas LPN</h2>
+
+    <label>Rango de Ubicaciones</label>
+
+    <div class="row">
+        <input id="from" placeholder="Desde (A000)">
+        <input id="to" placeholder="Hasta (A010)">
+    </div>
+
+    <button onclick="generar()">Generar Preview</button>
+
+    <button onclick="imprimir()">Imprimir Zebra</button>
+
+    <div class="result" id="out"></div>
+
+</div>
+
+<script>
+async function generar() {
+
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+
+    const res = await fetch(`/preview-zpl?loc_from=${from}&loc_to=${to}`);
+    const data = await res.json();
+
+    let text = `TOTAL: ${data.count}\n\n`;
+
+    data.labels.forEach(l => {
+        text += `--- ${l.stoloc} ---\n`;
+        text += l.zpl + "\n\n";
+    });
+
+    document.getElementById("out").innerText = text;
+}
+
+async function imprimir() {
+
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+
+    const res = await fetch(`/print-zpl?loc_from=${from}&loc_to=${to}`);
+    const data = await res.json();
+
+    if (data.status === "error") {
+        document.getElementById("out").innerText = data.message;
+        return;
+    }
+
+    document.getElementById("out").innerText =
+        `✔ IMPRESO EXITOSAMENTE\nTotal: ${data.count}`;
+}
+</script>
+
+</body>
+</html>
